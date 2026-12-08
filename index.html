@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TypeRush — 2D Go-Kart Typing Racing Game</title>
+    <meta
+      name="description"
+      content="Competitive 2D go-kart typing racing game where typing speed, accuracy, and consistency power your kart to overtake opponents on a single cartoon circuit."
+    />
+    <meta property="og:title" content="TypeRush — 2D Go-Kart Typing Racing Game" />
+    <meta
+      property="og:description"
+      content="Competitive 2D go-kart typing racing game where typing speed, accuracy, and consistency power your kart to overtake opponents on a single cartoon circuit."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script defer src="js/data.js"></script>
+    <script defer src="js/storage.js"></script>
+    <script defer src="js/audio.js"></script>
+    <script defer src="js/renderer.js"></script>
+    <script defer src="js/game.js"></script>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M2 16.5L8.2 6.5H14.2L8 16.5H2Z" fill="#A3E635" />
+              <path d="M10.8 16.5L17 6.5H22L15.8 16.5H10.8Z" fill="#F1F5F9" />
+            </svg>
+          </span>
+          <span class="brand-name">TypeRush</span>
+        </div>
+
+        <div class="topbar-meta" id="topbar-records">
+          <span>Best WPM <strong id="record-best-wpm" class="tabular">0</strong></span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>Top Speed <strong id="record-top-speed" class="tabular">0</strong> km/h</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>Wins <strong id="record-wins" class="tabular">0</strong> / <span id="record-races" class="tabular">0</span></span>
+        </div>
+
+        <div class="topbar-actions">
+          <button
+            type="button"
+            id="btn-driver-profile"
+            class="driver-profile-btn"
+            title="Manage Driver Profiles and customize kart"
+          >
+            <span class="driver-btn-swatch" id="topbar-driver-swatch" aria-hidden="true"></span>
+            <span id="topbar-driver-name">Apex</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="btn-sound-toggle"
+            class="btn-ghost"
+            aria-pressed="true"
+            title="Toggle sound (Ctrl+M)"
+          >
+            <svg class="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg class="icon-sound-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            <span id="sound-label">Sound On</span>
+            <kbd class="kbd-hint">Ctrl+M</kbd>
+          </button>
+
+          <button
+            type="button"
+            id="btn-settings"
+            class="btn-ghost btn-icon-only"
+            aria-expanded="false"
+            aria-controls="settings-popover"
+            aria-label="Audio Settings"
+            title="Audio &amp; Volume Settings"
+          >
+            <svg class="gear-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- TOPBAR SETTINGS POPOVER -->
+      <div id="settings-popover" class="settings-popover" role="dialog" aria-label="Settings" hidden>
+        <div class="settings-popover-head">
+          <span>Settings</span>
+          <button type="button" id="btn-close-settings" class="settings-close-btn" aria-label="Close Settings">
+            Done
+          </button>
+        </div>
+
+        <div class="settings-slider-group">
+          <div class="settings-slider-row">
+            <label for="slider-music-volume" class="settings-slider-label">Music Volume</label>
+            <span id="music-volume-val" class="settings-slider-val tabular">45%</span>
+          </div>
+          <input
+            type="range"
+            id="slider-music-volume"
+            class="volume-slider"
+            min="0"
+            max="100"
+            step="1"
+            value="45"
+          />
+        </div>
+
+        <div class="settings-slider-group">
+          <div class="settings-slider-row">
+            <label for="slider-sfx-volume" class="settings-slider-label">Sound Effects</label>
+            <span id="sfx-volume-val" class="settings-slider-val tabular">80%</span>
+          </div>
+          <input
+            type="range"
+            id="slider-sfx-volume"
+            class="volume-slider"
+            min="0"
+            max="100"
+            step="1"
+            value="80"
+          />
+        </div>
+
+        <div class="settings-divider" aria-hidden="true"></div>
+
+        <div class="settings-toggle-row">
+          <div class="settings-toggle-text">
+            <span class="settings-slider-label">Dynamic Weather</span>
+            <span class="settings-toggle-sub">Rain &amp; snow with drift handling</span>
+          </div>
+          <button
+            type="button"
+            id="toggle-weather-settings"
+            class="toggle-switch"
+            role="switch"
+            aria-checked="false"
+            aria-label="Toggle Dynamic Weather"
+          >
+            <span class="toggle-switch-thumb" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MAIN MENU SCREEN (100vh single-page fit, Duration & Difficulty only) -->
+      <main id="screen-menu" class="screen screen-menu is-active" aria-label="Race setup">
+        <section class="hero-stage" aria-label="Live go-kart track preview">
+          <canvas id="menu-preview-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+          <div class="hero-scrim" aria-hidden="true"></div>
+
+          <div class="hero-content">
+            <div class="hero-left">
+              <span class="hero-kicker">Go-Kart Typing Circuit</span>
+              <h1>Type fast. Overtake the pack.</h1>
+              <p class="hero-sub">
+                Race three go-kart rivals on a single open track. Clean word streaks boost your kart to weave past opponents while random paragraphs keep every race fresh.
+              </p>
+            </div>
+
+            <div class="hero-grid-preview" aria-label="Starting grid lineup">
+              <div class="grid-preview-header">
+                <span>Starting Grid</span>
+                <span class="tabular" id="grid-circuit-meta">~720m Circuit</span>
+              </div>
+              <div class="grid-lineup" id="menu-grid-lineup"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="menu-deck" aria-label="Race configuration">
+          <div class="setup-controls-row">
+            <div class="control-group">
+              <label class="control-label">Race Duration</label>
+              <div class="segmented" id="mode-selector" role="radiogroup" aria-label="Race duration">
+                <button type="button" class="seg-btn is-selected" data-mode="30" role="radio" aria-checked="true">
+                  30s Sprint
+                </button>
+                <button type="button" class="seg-btn" data-mode="60" role="radio" aria-checked="false">
+                  60s Standard
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group control-group-diff">
+              <div class="control-label-row">
+                <label class="control-label">Difficulty</label>
+                <span id="difficulty-pace-hint" class="control-hint">AI pace 45-65 WPM</span>
+              </div>
+              <div class="segmented" id="difficulty-selector" role="radiogroup" aria-label="Difficulty">
+                <button type="button" class="seg-btn" data-difficulty="beginner" role="radio" aria-checked="false">Beginner</button>
+                <button type="button" class="seg-btn" data-difficulty="easy" role="radio" aria-checked="false">Easy</button>
+                <button type="button" class="seg-btn is-selected" data-difficulty="medium" role="radio" aria-checked="true">Medium</button>
+                <button type="button" class="seg-btn" data-difficulty="hard" role="radio" aria-checked="false">Hard</button>
+                <button type="button" class="seg-btn" data-difficulty="expert" role="radio" aria-checked="false">Expert</button>
+              </div>
+            </div>
+
+            <div class="control-group control-group-theme">
+              <div class="control-label-row">
+                <label class="control-label">Track Theme</label>
+                <span id="theme-subtitle-hint" class="control-hint-muted">Alpine peaks &amp; steel bridges</span>
+              </div>
+              <button
+                type="button"
+                id="btn-theme-cycle"
+                class="theme-cycle-btn"
+                title="Click to cycle Track Theme"
+              >
+                <span class="theme-swatch" id="theme-swatch" aria-hidden="true"></span>
+                <span class="theme-cycle-name" id="theme-cycle-name">Mountain Pass</span>
+                <span class="theme-dots" id="theme-dots" aria-hidden="true">
+                  <span class="theme-dot is-active" data-theme-dot="mountain"></span>
+                  <span class="theme-dot" data-theme-dot="cyber"></span>
+                  <span class="theme-dot" data-theme-dot="beach"></span>
+                </span>
+                <svg class="theme-cycle-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                  <path d="M16 16h5v5" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="control-group control-group-topic">
+              <div class="control-label-row">
+                <label class="control-label" for="topic-select">Topic</label>
+                <span id="topic-status-hint" class="control-hint-muted">Mixed passages</span>
+              </div>
+              <div class="topic-input-group">
+                <select id="topic-select" class="topic-select" aria-label="Typing topic"></select>
+                <button type="button" id="btn-edit-custom-text" class="topic-edit-btn" title="Edit custom typing text" hidden>Edit</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="menu-footer-action">
+            <div class="selected-summary" id="menu-selection-summary">
+              <span><strong>30s Sprint</strong></span>
+              <span class="sep" aria-hidden="true">·</span>
+              <span>Medium Difficulty</span>
+              <span class="sep" aria-hidden="true">·</span>
+              <span>Mountain Pass</span>
+            </div>
+
+            <div class="menu-footer-right">
+              <button
+                type="button"
+                id="btn-weather-toggle"
+                class="weather-toggle-btn"
+                role="switch"
+                aria-checked="false"
+                title="Toggle dynamic rain and snow effects with subtle kart handling physics"
+              >
+                <svg class="weather-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+                  <path d="M11 22v-2"></path>
+                  <path d="M15 22v-2"></path>
+                  <path d="M7 22v-2"></path>
+                </svg>
+                <span class="weather-toggle-text">Dynamic Weather</span>
+                <span class="weather-toggle-state" id="menu-weather-state">Off</span>
+              </button>
+
+              <button type="button" id="btn-start-race" class="btn-primary btn-start">
+                Start Race
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ACTIVE RACE SCREEN (100vh single-page fit) -->
+      <section id="screen-race" class="screen screen-race" aria-label="Active race" hidden>
+        <div class="race-hud" aria-live="polite">
+          <div class="hud-left">
+            <div class="hud-gauge" aria-label="Speedometer">
+              <svg class="speedo-svg" viewBox="0 0 88 54" width="88" height="54" aria-hidden="true">
+                <path
+                  class="speedo-track"
+                  d="M 10 46 A 34 34 0 0 1 78 46"
+                  fill="none"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                />
+                <path
+                  id="speedo-arc"
+                  class="speedo-fill"
+                  d="M 10 46 A 34 34 0 0 1 78 46"
+                  fill="none"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                  stroke-dasharray="106.8"
+                  stroke-dashoffset="106.8"
+                />
+              </svg>
+              <div class="speedo-readout">
+                <span class="speedo-num tabular" id="hud-speed">0</span>
+                <span class="speedo-unit">KM/H</span>
+              </div>
+            </div>
+
+            <div class="hud-divider" aria-hidden="true"></div>
+
+            <div class="hud-stat hud-stat-timer">
+              <span class="hud-label">Time Left</span>
+              <span class="hud-value tabular" id="hud-timer">30.0s</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Position</span>
+              <span class="hud-value tabular hud-accent" id="hud-position">1st / 4</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Progress</span>
+              <span class="hud-value tabular" id="hud-progress">0%</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">WPM</span>
+              <span class="hud-value tabular" id="hud-wpm">0</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Accuracy</span>
+              <span class="hud-value tabular" id="hud-accuracy">100%</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Words</span>
+              <span class="hud-value tabular">
+                <span class="val-good" id="hud-correct">0</span>
+                <span class="sep">/</span>
+                <span class="val-bad" id="hud-incorrect">0</span>
+              </span>
+            </div>
+            <div class="hud-stat hud-stat-streak" id="hud-streak-box">
+              <span class="hud-label">Streak</span>
+              <span class="hud-value tabular hud-accent" id="hud-streak">0</span>
+            </div>
+          </div>
+
+          <div class="hud-actions">
+            <button type="button" id="btn-race-restart" class="btn-secondary" title="Restart race (Ctrl+R)">
+              Restart
+              <kbd class="kbd-hint">Ctrl+R</kbd>
+            </button>
+            <button type="button" id="btn-race-exit" class="btn-ghost">Exit</button>
+          </div>
+        </div>
+
+        <div class="mini-progress-bar" aria-label="Race standings progress">
+          <div class="mini-track">
+            <div class="mini-finish-line" aria-hidden="true"></div>
+            <div class="mini-marker mini-ghost" id="mini-ghost" title="Personal Best Ghost" hidden></div>
+            <div class="mini-marker mini-ai-1" id="mini-car-0" title="K. Vance"></div>
+            <div class="mini-marker mini-ai-2" id="mini-car-1" title="M. Sato"></div>
+            <div class="mini-marker mini-ai-3" id="mini-car-2" title="L. Rossi"></div>
+            <div class="mini-marker mini-player" id="mini-car-3" title="You"></div>
+          </div>
+          <div class="mini-meta">
+            <span id="hud-draft-badge" class="hud-draft-badge" hidden>SLIPSTREAM</span>
+            <span id="hud-mode-label">30s Sprint</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span id="hud-difficulty-label">Medium</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span id="hud-theme-label">Mountain Pass</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span id="hud-topic-label">All Random</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span id="hud-weather-label" class="hud-weather-label">Clear</span>
+          </div>
+        </div>
+
+        <div class="track-stage" id="track-stage">
+          <canvas id="race-canvas" aria-label="2D Go-Kart Racing Track"></canvas>
+
+          <div id="countdown-overlay" class="countdown-overlay" hidden>
+            <div class="countdown-card">
+              <div class="gantry-lights" id="gantry-lights" aria-hidden="true">
+                <span class="gantry-lamp" id="lamp-1"></span>
+                <span class="gantry-lamp" id="lamp-2"></span>
+                <span class="gantry-lamp" id="lamp-3"></span>
+              </div>
+              <div class="countdown-value" id="countdown-value">3</div>
+              <div class="countdown-caption" id="countdown-caption">Get ready to type</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="typing-deck" id="typing-deck">
+          <div class="streak-meter-bar" aria-hidden="true">
+            <div class="streak-meter-fill" id="streak-meter-fill"></div>
+          </div>
+
+          <div class="typing-stream-viewport" id="typing-stream-viewport">
+            <div class="typing-words" id="typing-words" aria-label="Typing passage"></div>
+          </div>
+
+          <div class="typing-input-row">
+            <div class="typing-input-wrap" id="typing-input-wrap">
+              <input
+                type="text"
+                id="typing-input"
+                class="typing-input"
+                placeholder="Start typing anywhere — press Space after each word..."
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                disabled
+              />
+              <span class="input-key-hint" id="input-key-hint">Space · Word · Shift · Nitro</span>
+            </div>
+            <button
+              type="button"
+              id="btn-nitro"
+              class="nitro-btn"
+              disabled
+              title="Build a high-speed streak to charge Nitro, then press Shift or click to boost"
+            >
+              <span class="nitro-fill" id="nitro-fill" aria-hidden="true"></span>
+              <span class="nitro-btn-content">
+                <svg class="nitro-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M13 2L4 14h6.5L9 22l11-12h-6.5L13 2z" />
+                </svg>
+                <span id="nitro-label" class="tabular">Nitro 0%</span>
+              </span>
+            </button>
+            <div class="typing-feedback" id="typing-feedback" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULTS SCREEN (100vh single-page fit) -->
+      <section id="screen-results" class="screen screen-results" aria-label="Race results" hidden>
+        <canvas id="results-confetti-canvas" class="results-confetti-canvas" aria-hidden="true"></canvas>
+        <div class="results-card">
+          <div class="results-header">
+            <div class="results-outcome-row">
+              <span class="results-kicker" id="results-kicker">Race Classification</span>
+              <span class="results-pb-tag" id="results-pb-tag" hidden>New Personal Best</span>
+            </div>
+            <h2 class="results-title" id="results-title">Victory — 1st Place</h2>
+            <p class="results-subtitle" id="results-subtitle">
+              Finished 1st out of 4 · 30s Sprint (Medium)
+            </p>
+            <div class="results-achievements-banner" id="results-achievements-banner" hidden></div>
+          </div>
+
+          <div class="results-metrics-grid">
+            <div class="metric-tile metric-tile-accent">
+              <span class="metric-label">Final Position</span>
+              <span class="metric-value tabular" id="res-position">1st / 4</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Average WPM</span>
+              <span class="metric-value tabular" id="res-wpm">0</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Accuracy</span>
+              <span class="metric-value tabular" id="res-accuracy">0%</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Highest Speed</span>
+              <span class="metric-value tabular" id="res-top-speed">0 km/h</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Correct Words</span>
+              <span class="metric-value tabular val-good" id="res-correct">0</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Incorrect Words</span>
+              <span class="metric-value tabular val-bad" id="res-incorrect">0</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Race Duration</span>
+              <span class="metric-value tabular" id="res-duration">30.0s</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Best Streak</span>
+              <span class="metric-value tabular" id="res-streak">0</span>
+            </div>
+          </div>
+
+          <div class="standings-section">
+            <h3>Official Classification</h3>
+            <div class="standings-list" id="res-standings"></div>
+          </div>
+
+          <div class="results-missed-section" id="results-missed-section" hidden>
+            <div class="missed-section-head">
+              <h3>Missed Words Review</h3>
+              <span class="missed-section-hint" id="results-missed-hint">Drill these words in your next lap</span>
+            </div>
+            <div class="missed-words-list" id="results-missed-list"></div>
+          </div>
+
+          <div class="results-actions">
+            <button type="button" id="btn-race-again" class="btn-primary" title="Race again (Ctrl+R)">
+              Race Again
+              <kbd class="kbd-hint kbd-hint-primary">Ctrl+R</kbd>
+            </button>
+            <button type="button" id="btn-practice-missed" class="btn-accent-drill" hidden>Practice Missed Words</button>
+            <button type="button" id="btn-main-menu" class="btn-secondary">Return to Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- DRIVER PROFILES MODAL -->
+      <div id="profile-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" hidden>
+        <div class="profile-modal">
+          <div class="profile-modal-header">
+            <div>
+              <h2 id="profile-modal-title">Driver Profiles</h2>
+              <p class="profile-modal-sub">Switch drivers, track career stats, or customize your kart name &amp; color.</p>
+            </div>
+            <button type="button" id="btn-close-profile-modal" class="btn-ghost" aria-label="Close Driver Profiles">
+              Close
+            </button>
+          </div>
+
+          <div class="profile-modal-scroll">
+            <div class="profile-modal-body">
+              <div class="profile-list-col">
+                <div class="profile-section-head">
+                  <span>Saved Drivers</span>
+                  <button type="button" id="btn-new-profile-mode" class="btn-secondary btn-compact">+ New Driver</button>
+                </div>
+                <div class="profile-list" id="profile-list"></div>
+              </div>
+
+              <form class="profile-form" id="profile-form">
+                <div class="profile-section-head">
+                  <span id="profile-form-title">Edit Active Driver</span>
+                </div>
+
+                <div class="profile-field">
+                  <label class="control-label" for="profile-name-input">Driver Name</label>
+                  <input
+                    type="text"
+                    id="profile-name-input"
+                    class="profile-text-input"
+                    maxlength="16"
+                    placeholder="Enter driver name"
+                    required
+                  />
+                </div>
+
+                <div class="profile-field">
+                  <div class="control-label-row">
+                    <span class="control-label">Kart Color</span>
+                    <span class="control-hint tabular" id="profile-color-name">Apex Lime</span>
+                  </div>
+                  <div class="profile-swatches" id="profile-color-swatches"></div>
+                </div>
+
+                <div class="profile-form-actions">
+                  <button type="submit" id="btn-save-profile" class="btn-primary btn-save-profile">Save Driver</button>
+                  <button type="button" id="btn-cancel-profile-mode" class="btn-ghost" hidden>Cancel</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="profile-achievements-section">
+              <div class="achievements-header">
+                <div class="achievements-title-wrap">
+                  <span class="achievements-heading">Achievements</span>
+                  <span class="achievements-driver-tag" id="profile-achievements-driver">Apex</span>
+                </div>
+                <div class="achievements-meta">
+                  <span class="achievements-streak tabular" id="profile-win-streak">Win Streak: 0</span>
+                  <span class="sep" aria-hidden="true">·</span>
+                  <span class="achievements-count tabular" id="profile-achievements-count">0 / 8 Unlocked</span>
+                </div>
+              </div>
+              <div class="achievements-grid" id="profile-achievements-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CUSTOM TEXT MODAL -->
+      <div id="custom-text-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="custom-text-modal-title" hidden>
+        <div class="custom-text-modal">
+          <div class="profile-modal-header">
+            <div>
+              <h2 id="custom-text-modal-title">Custom Practice Text</h2>
+              <p class="profile-modal-sub">Paste or write your own paragraph, notes, or code snippets to race on.</p>
+            </div>
+            <button type="button" id="btn-close-custom-text" class="btn-ghost" aria-label="Close Custom Text">
+              Close
+            </button>
+          </div>
+
+          <form class="custom-text-form" id="custom-text-form">
+            <textarea
+              id="custom-text-input"
+              class="custom-text-input"
+              rows="5"
+              maxlength="2400"
+              placeholder="Paste any text here (minimum 5 words)..."
+            ></textarea>
+            <div class="custom-text-footer">
+              <span id="custom-text-count" class="control-hint-muted tabular">0 words</span>
+              <div class="custom-text-actions">
+                <button type="button" id="btn-cancel-custom-text" class="btn-ghost">Cancel</button>
+                <button type="submit" id="btn-save-custom-text" class="btn-primary">Save &amp; Select</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
